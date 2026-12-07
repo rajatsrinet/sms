@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#334155"/></marker>
+<marker id="g" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#7c3aed"/></marker>
+<marker id="o" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#ea580c"/></marker>
+</defs>
+<rect width="1400" height="860" fill="#f8fafc"/>
+<text x="700" y="38" text-anchor="middle" font-size="26" font-weight="700" fill="#0f172a">School Management System - Architecture</text>
+<text x="700" y="62" text-anchor="middle" font-size="14" fill="#64748b">Phase 1: Entra External ID login, subscription = tenant, school = scope, one database per service</text>
+
+<rect x="40" y="130" width="150" height="70" rx="10" fill="#e2e8f0" stroke="#64748b"/>
+<text x="115" y="160" text-anchor="middle" font-size="16" font-weight="600">Browser</text>
+<text x="115" y="182" text-anchor="middle" font-size="11" fill="#475569">Admin / Principal / Teacher / Student</text>
+
+<rect x="270" y="110" width="250" height="110" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="395" y="140" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">React UI</text>
+<text x="395" y="162" text-anchor="middle" font-size="12" fill="#1e3a8a">Azure App Service (Web App)</text>
+<text x="395" y="182" text-anchor="middle" font-size="12" fill="#1e3a8a">Vite + React 18 + MSAL</text>
+<text x="395" y="202" text-anchor="middle" font-size="12" fill="#1e3a8a">runtime public/config.json</text>
+
+<rect x="640" y="110" width="300" height="110" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+<text x="790" y="140" text-anchor="middle" font-size="17" font-weight="700" fill="#4c1d95">Microsoft Entra External ID</text>
+<text x="790" y="162" text-anchor="middle" font-size="12" fill="#4c1d95">local accounts + federation</text>
+<text x="790" y="182" text-anchor="middle" font-size="12" fill="#4c1d95">app roles, sms_subscription, sms_school</text>
+<text x="790" y="202" text-anchor="middle" font-size="12" fill="#4c1d95">issues tokens (RS256), audience api://sms-app</text>
+
+<line x1="190" y1="165" x2="268" y2="165" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="520" y1="150" x2="638" y2="150" stroke="#7c3aed" stroke-width="2" marker-end="url(#g)"/>
+<text x="580" y="142" text-anchor="middle" font-size="11" fill="#7c3aed">sign-in (PKCE)</text>
+<line x1="638" y1="190" x2="522" y2="190" stroke="#7c3aed" stroke-width="2" marker-end="url(#g)"/>
+<text x="580" y="208" text-anchor="middle" font-size="11" fill="#7c3aed">access token</text>
+
+<rect x="270" y="300" width="670" height="90" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="605" y="330" text-anchor="middle" font-size="17" font-weight="700" fill="#78350f">Azure API Management (only public entry point)</text>
+<text x="605" y="354" text-anchor="middle" font-size="12" fill="#78350f">validate-jwt (issuer, audience, roles) · CORS · rate limit · routing · OpenAPI import</text>
+<text x="605" y="374" text-anchor="middle" font-size="12" fill="#78350f">/sms/student/**  and  /sms/staff/**, /sms/schools</text>
+<line x1="395" y1="220" x2="395" y2="298" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="405" y="262" font-size="11" fill="#334155">Bearer token</text>
+<path d="M790,298 L790,222" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="5,4" fill="none" marker-end="url(#g)"/>
+<text x="800" y="262" font-size="11" fill="#7c3aed">signing keys (JWKS)</text>
+
+<rect x="150" y="440" width="860" height="230" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2" stroke-dasharray="8,4"/>
+<text x="170" y="466" font-size="15" font-weight="700" fill="#065f46">Azure Kubernetes Service (private, internal ingress)</text>
+
+<rect x="200" y="490" width="360" height="150" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="380" y="518" text-anchor="middle" font-size="16" font-weight="700" fill="#065f46">student-service :8082</text>
+<text x="380" y="542" text-anchor="middle" font-size="12" fill="#334155">Spring Boot 4 · Java 21</text>
+<text x="380" y="562" text-anchor="middle" font-size="12" fill="#334155">validates the token again (resource server)</text>
+<text x="380" y="582" text-anchor="middle" font-size="12" fill="#334155">role to permissions, @TenantId subscription</text>
+<text x="380" y="602" text-anchor="middle" font-size="12" fill="#334155">uses common-service library</text>
+<text x="380" y="626" text-anchor="middle" font-size="12" fill="#059669">/sms/student/**</text>
+
+<rect x="600" y="490" width="360" height="150" rx="10" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="780" y="518" text-anchor="middle" font-size="16" font-weight="700" fill="#065f46">staff-service :8083</text>
+<text x="780" y="542" text-anchor="middle" font-size="12" fill="#334155">Spring Boot 4 · Java 21</text>
+<text x="780" y="562" text-anchor="middle" font-size="12" fill="#334155">validates the token again (resource server)</text>
+<text x="780" y="582" text-anchor="middle" font-size="12" fill="#334155">role to permissions, @TenantId subscription</text>
+<text x="780" y="602" text-anchor="middle" font-size="12" fill="#334155">uses common-service · schools table</text>
+<text x="780" y="626" text-anchor="middle" font-size="12" fill="#059669">/sms/staff/**, /sms/schools</text>
+
+<line x1="380" y1="390" x2="380" y2="488" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="780" y1="390" x2="780" y2="488" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+
+<rect x="200" y="730" width="360" height="80" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+<text x="380" y="762" text-anchor="middle" font-size="15" font-weight="700" fill="#831843">PostgreSQL  sms_student</text>
+<text x="380" y="786" text-anchor="middle" font-size="12" fill="#831843">Flexible Server (private) · Flyway migrations</text>
+<rect x="600" y="730" width="360" height="80" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+<text x="780" y="762" text-anchor="middle" font-size="15" font-weight="700" fill="#831843">PostgreSQL  sms_staff</text>
+<text x="780" y="786" text-anchor="middle" font-size="12" fill="#831843">Flexible Server (private) · Flyway migrations</text>
+<line x1="380" y1="640" x2="380" y2="728" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<line x1="780" y1="640" x2="780" y2="728" stroke="#334155" stroke-width="2" marker-end="url(#a)"/>
+<text x="390" y="700" font-size="11" fill="#334155">JDBC</text>
+<text x="790" y="700" font-size="11" fill="#334155">JDBC</text>
+
+<rect x="1080" y="300" width="280" height="110" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="1220" y="330" text-anchor="middle" font-size="16" font-weight="700" fill="#7c2d12">Azure Key Vault</text>
+<text x="1220" y="352" text-anchor="middle" font-size="12" fill="#7c2d12">kv-sms-dev / kv-sms-prod</text>
+<text x="1220" y="372" text-anchor="middle" font-size="12" fill="#7c2d12">DB url/user/password, Entra issuer,</text>
+<text x="1220" y="390" text-anchor="middle" font-size="12" fill="#7c2d12">audience, App Insights (Workload Identity)</text>
+<path d="M960,560 L1220,560 L1220,412" stroke="#ea580c" stroke-width="2" fill="none" stroke-dasharray="5,4" marker-end="url(#o)"/>
+<text x="1000" y="552" font-size="11" fill="#ea580c">read secrets (azure profile)</text>
+
+<rect x="1080" y="590" width="280" height="90" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+<text x="1220" y="616" text-anchor="middle" font-size="14" font-weight="700">CI/CD and infrastructure</text>
+<text x="1220" y="636" text-anchor="middle" font-size="12" fill="#475569">Azure DevOps pipelines per repo</text>
+<text x="1220" y="654" text-anchor="middle" font-size="12" fill="#475569">ACR images, Helm to AKS</text>
+<text x="1220" y="672" text-anchor="middle" font-size="12" fill="#475569">Bicep in sms-ops (IaC)</text>
+
+<rect x="1080" y="700" width="280" height="60" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+<text x="1220" y="726" text-anchor="middle" font-size="14" font-weight="700">Monitoring</text>
+<text x="1220" y="746" text-anchor="middle" font-size="12" fill="#475569">Application Insights · Log Analytics</text>
+
+<rect x="1080" y="110" width="280" height="110" rx="10" fill="#f1f5f9" stroke="#64748b"/>
+<text x="1220" y="138" text-anchor="middle" font-size="14" font-weight="700">Shared build chain</text>
+<text x="1220" y="162" text-anchor="middle" font-size="12" fill="#475569">parent-service (POM)</text>
+<text x="1220" y="180" text-anchor="middle" font-size="12" fill="#475569">then common-service (library)</text>
+<text x="1220" y="198" text-anchor="middle" font-size="12" fill="#475569">then student-service, staff-service</text>
+
+<text x="700" y="845" text-anchor="middle" font-size="12" fill="#64748b">Authorization comes only from the token (roles to permissions). No service stores passwords or calls another service to authorize.</text>
+</svg>

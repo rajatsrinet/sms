@@ -1,0 +1,3 @@
+com.sms.common.security.SmsSecurityAutoConfiguration
+com.sms.common.web.SmsWebAutoConfiguration
+com.sms.common.tenancy.SmsTenancyAutoConfiguration

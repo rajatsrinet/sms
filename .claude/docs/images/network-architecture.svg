@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1260" viewBox="0 0 1600 1260" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="aBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b63c5"/></marker>
+    <marker id="aGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a3a"/></marker>
+    <marker id="aOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9690b"/></marker>
+    <marker id="aPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a3db8"/></marker>
+    <style>
+      .t{font-size:13px;fill:#1f2933}
+      .s{font-size:11px;fill:#52606d}
+      .h{font-size:15px;font-weight:600;fill:#102a43}
+      .vh{font-size:14px;font-weight:700}
+      .box{fill:#fff;stroke:#9fb3c8;stroke-width:1.2}
+      .sub{fill:#f5f9ff;stroke:#7fa6d6;stroke-width:1.2;stroke-dasharray:5 3}
+      .pe{fill:#eef8f0;stroke:#1a8a3a;stroke-width:1.2}
+      .blue{stroke:#0b63c5;stroke-width:2.4;fill:none;marker-end:url(#aBlue)}
+      .green{stroke:#1a8a3a;stroke-width:2.2;fill:none;marker-end:url(#aGreen)}
+      .orange{stroke:#d9690b;stroke-width:2.4;fill:none;marker-end:url(#aOrange)}
+      .purple{stroke:#7a3db8;stroke-width:2;fill:none;stroke-dasharray:6 4;marker-end:url(#aPurple)}
+      .peer{stroke:#7b8794;stroke-width:2;fill:none;stroke-dasharray:3 4}
+      .lbl{font-size:11px;font-weight:600}
+    </style>
+  </defs>
+
+  <rect width="1600" height="1260" fill="#fbfcfe"/>
+  <text x="40" y="38" font-size="22" font-weight="700" fill="#102a43">SMS — Azure network architecture (prod shown; dev and test spokes have the same layout)</text>
+
+  <!-- Login path browser -> Entra -->
+  <path class="purple" d="M170,90 L170,62 L1400,62 L1400,88"/>
+  <text x="760" y="56" class="lbl" fill="#7a3db8">sign-in: MSAL auth code + PKCE goes straight to Entra (not through Front Door)</text>
+
+  <!-- Browsers -->
+  <rect x="40" y="90" width="260" height="80" rx="10" class="box"/>
+  <text x="60" y="118" class="h">Users (browsers)</text>
+  <text x="60" y="140" class="t">https://app.&lt;sms-domain&gt;</text>
+  <text x="60" y="158" class="s">dev: https://dev.&lt;sms-domain&gt;</text>
+
+  <!-- Front Door -->
+  <rect x="360" y="84" width="820" height="96" rx="10" fill="#e8f1fc" stroke="#0b63c5" stroke-width="1.6"/>
+  <text x="380" y="110" class="h">Azure Front Door Premium + WAF  —  the only public entry point</text>
+  <text x="380" y="132" class="t">Routes:  /sms/*  → APIM (no cache)    /*  → Web App (static cache, not index.html / config.json)</text>
+  <text x="380" y="151" class="s">WAF Prevention: Default Rule Set + Bot Manager + rate limit per IP · managed TLS certs · HTTP→HTTPS · TLS 1.2+</text>
+  <text x="380" y="168" class="s">Not routed: /actuator/*, /v3/api-docs, /swagger-ui*  ·  same origin for UI and API ⇒ no CORS</text>
+  <path class="blue" d="M300,130 L356,130"/>
+
+  <!-- Entra -->
+  <rect x="1230" y="90" width="340" height="96" rx="10" class="box" stroke="#7a3db8"/>
+  <text x="1250" y="118" class="h">Microsoft Entra External ID</text>
+  <text x="1250" y="140" class="t">*.ciamlogin.com · app roles · sms_* claims</text>
+  <text x="1250" y="160" class="s">services + APIM fetch signing keys (JWKS)</text>
+  <text x="1250" y="176" class="s">through Azure Firewall</text>
+
+  <!-- PROD SPOKE -->
+  <rect x="40" y="215" width="1150" height="590" rx="12" fill="#f0f5fb" stroke="#0b63c5" stroke-width="1.8"/>
+  <text x="58" y="240" class="vh" fill="#0b63c5">vnet-sms-prod  10.20.0.0/16  (spoke)</text>
+  <text x="1175" y="240" class="s" text-anchor="end">UDR 0.0.0.0/0 → firewall · NSGs deny by default · no public IPs</text>
+
+  <!-- PE subnet -->
+  <rect x="60" y="255" width="1110" height="110" rx="8" class="sub"/>
+  <text x="74" y="274" class="t" font-weight="600">snet-private-endpoints  10.20.7.0/24</text>
+  <g>
+    <rect x="80" y="288" width="165" height="60" rx="6" class="pe"/><text x="92" y="312" class="t">PE  AKS API server</text><text x="92" y="332" class="s">private cluster</text>
+    <rect x="265" y="288" width="165" height="60" rx="6" class="pe"/><text x="277" y="312" class="t">PE  ACR</text><text x="277" y="332" class="s">image pulls</text>
+    <rect x="450" y="288" width="165" height="60" rx="6" class="pe" stroke="#0b63c5"/><text x="462" y="312" class="t">PE  APIM (inbound)</text><text x="462" y="332" class="s">Front Door Private Link</text>
+    <rect x="635" y="288" width="165" height="60" rx="6" class="pe" stroke="#0b63c5"/><text x="647" y="312" class="t">PE  Web App</text><text x="647" y="332" class="s">Front Door Private Link</text>
+    <rect x="820" y="288" width="165" height="60" rx="6" class="pe"/><text x="832" y="312" class="t">PE  PostgreSQL</text><text x="832" y="332" class="s">5432</text>
+    <rect x="1000" y="288" width="160" height="60" rx="6" class="pe"/><text x="1012" y="312" class="t">PE  Key Vault</text><text x="1012" y="332" class="s">kv-sms-prod</text>
+  </g>
+
+  <!-- Front Door -> PEs -->
+  <path class="blue" d="M532,180 L532,284"/>
+  <path class="blue" d="M717,180 L717,284"/>
+  <text x="540" y="205" class="lbl" fill="#0b63c5">Private Link</text>
+  <text x="725" y="205" class="lbl" fill="#0b63c5">Private Link</text>
+
+  <!-- ingress subnet -->
+  <rect x="60" y="385" width="340" height="120" rx="8" class="sub"/>
+  <text x="74" y="404" class="t" font-weight="600">snet-aks-ingress  10.20.4.0/24</text>
+  <rect x="80" y="416" width="300" height="76" rx="6" class="box"/>
+  <text x="94" y="438" class="t">Internal load balancer  10.20.4.10</text>
+  <text x="94" y="456" class="s">AKS App Routing add-on (managed NGINX)</text>
+  <text x="94" y="474" class="s">https://api.prod.sms.internal · cert from Key Vault</text>
+  <text x="94" y="488" class="s">NSG: 443 from snet-apim only</text>
+
+  <!-- apim subnet -->
+  <rect x="440" y="385" width="360" height="120" rx="8" class="sub"/>
+  <text x="790" y="404" class="t" font-weight="600" text-anchor="end">snet-apim  10.20.6.0/27  (delegated)</text>
+  <rect x="460" y="416" width="320" height="76" rx="6" class="box" stroke="#0b63c5"/>
+  <text x="474" y="438" class="t">Azure API Management  Standard v2</text>
+  <text x="474" y="456" class="s">outbound VNet integration · public access off</text>
+  <text x="474" y="474" class="s">validate-jwt · rate limit (X-Azure-ClientIP)</text>
+  <text x="474" y="488" class="s">accepts only our X-Azure-FDID</text>
+  <path class="blue" d="M470,348 L470,412"/>
+  <path class="blue" d="M460,454 L384,454"/>
+  <text x="398" y="446" class="lbl" fill="#0b63c5" font-size="10">HTTPS</text>
+
+  <!-- nodes subnet -->
+  <rect x="60" y="525" width="1110" height="265" rx="8" class="sub"/>
+  <text x="880" y="544" class="t" font-weight="600" text-anchor="end">snet-aks-nodes  10.20.0.0/22</text>
+  <rect x="80" y="556" width="1070" height="220" rx="8" fill="#fff" stroke="#326ce5" stroke-width="1.5"/>
+  <text x="96" y="766" class="h" fill="#326ce5">AKS — private cluster (one per environment) · namespace sms</text>
+  <rect x="110" y="600" width="240" height="78" rx="6" fill="#eaf0fd" stroke="#326ce5"/>
+  <text x="124" y="624" class="t" font-weight="600">student-service pods</text>
+  <text x="124" y="644" class="s">validates token again (common-service)</text>
+  <text x="124" y="662" class="s">Workload Identity → Key Vault</text>
+  <rect x="380" y="600" width="240" height="78" rx="6" fill="#eaf0fd" stroke="#326ce5"/>
+  <text x="394" y="624" class="t" font-weight="600">staff-service pods</text>
+  <text x="394" y="644" class="s">validates token again (common-service)</text>
+  <text x="394" y="662" class="s">Workload Identity → Key Vault</text>
+  <text x="96" y="708" class="s">Azure CNI Overlay + Cilium network policy (default deny per namespace) · pods 192.168.0.0/16 · services 172.16.0.0/16</text>
+  <text x="96" y="726" class="s">outboundType userDefinedRouting · no public load balancer · HPA + Actuator probes · images from ACR via private endpoint</text>
+  <text x="96" y="744" class="s">Allowed: ingress controller → service pods · pods → PostgreSQL / Key Vault private endpoints · pods → firewall (FQDN allow-list)</text>
+  <path class="blue" d="M230,492 L230,596"/>
+  <path class="blue" d="M260,492 L260,520 L500,520 L500,596"/>
+
+  <!-- pods -> PEs -->
+  <path class="green" d="M620,628 L902,628 L902,352"/>
+  <path class="green" d="M620,650 L1080,650 L1080,352"/>
+  <text x="910" y="470" class="lbl" fill="#1a8a3a">JDBC 5432</text>
+  <text x="1088" y="470" class="lbl" fill="#1a8a3a">secrets 443</text>
+
+  <!-- PaaS column -->
+  <rect x="1230" y="215" width="340" height="590" rx="12" fill="#f3faf4" stroke="#1a8a3a" stroke-width="1.6"/>
+  <text x="1248" y="240" class="vh" fill="#1a8a3a">Private PaaS (public access off)</text>
+  <rect x="1250" y="256" width="300" height="76" rx="6" class="box"/>
+  <text x="1264" y="280" class="t" font-weight="600">App Service Web App</text>
+  <text x="1264" y="298" class="s">React UI (dist/) + runtime config.json</text>
+  <text x="1264" y="314" class="s">SCM site private: deploy from build agents</text>
+  <rect x="1250" y="346" width="300" height="76" rx="6" class="box"/>
+  <text x="1264" y="370" class="t" font-weight="600">PostgreSQL Flexible Server</text>
+  <text x="1264" y="388" class="s">databases sms_student, sms_staff</text>
+  <rect x="1250" y="436" width="300" height="76" rx="6" class="box"/>
+  <text x="1264" y="460" class="t" font-weight="600">Key Vault  kv-sms-prod</text>
+  <text x="1264" y="478" class="s">RBAC · per-service secrets · purge protection</text>
+  <rect x="1250" y="526" width="300" height="76" rx="6" class="box"/>
+  <text x="1264" y="550" class="t" font-weight="600">Azure Container Registry (Premium)</text>
+  <text x="1264" y="568" class="s">Premium needed for private endpoints</text>
+  <rect x="1250" y="616" width="300" height="76" rx="6" class="box"/>
+  <text x="1264" y="640" class="t" font-weight="600">AKS control plane</text>
+  <text x="1264" y="658" class="s">private API server (kubectl via VPN / agents)</text>
+  <text x="1250" y="725" class="s">Private DNS zones resolve each PaaS name</text>
+  <text x="1250" y="741" class="s">to its private endpoint IP.</text>
+  <path class="green" d="M1170,318 L1226,318"/>
+  <text x="1174" y="308" class="lbl" fill="#1a8a3a" font-size="10">PE</text>
+
+  <!-- row: operators / dev / internet -->
+  <rect x="40" y="835" width="340" height="110" rx="10" class="box" stroke="#7a3db8"/>
+  <text x="58" y="862" class="h">Operators and developers</text>
+  <text x="58" y="884" class="t">Point-to-site VPN, Entra sign-in</text>
+  <text x="58" y="902" class="s">client pool 10.250.0.0/24 · kubectl, dev Key Vault,</text>
+  <text x="58" y="918" class="s">dev PostgreSQL · prod: read-only, changes via pipelines</text>
+
+  <rect x="420" y="835" width="370" height="110" rx="12" fill="#f0f5fb" stroke="#0b63c5" stroke-width="1.6" stroke-dasharray="7 4"/>
+  <text x="438" y="862" class="vh" fill="#0b63c5">vnet-sms-test 10.40/16 · vnet-sms-dev 10.30/16</text>
+  <text x="438" y="884" class="t">Same subnets and services as prod</text>
+  <text x="438" y="902" class="s">own AKS, APIM, PostgreSQL, Key Vault, Web App each</text>
+  <text x="438" y="918" class="s">test.&lt;sms-domain&gt; · dev.&lt;sms-domain&gt; (afd-sms-nonprod)</text>
+  <text x="438" y="936" class="lbl" fill="#c62828">traffic between environments denied at the firewall</text>
+
+  <rect x="1230" y="835" width="340" height="110" rx="10" class="box" stroke="#d9690b"/>
+  <text x="1248" y="862" class="h">Internet (allow-listed FQDNs only)</text>
+  <text x="1248" y="882" class="s">Entra *.ciamlogin.com, login.microsoftonline.com</text>
+  <text x="1248" y="898" class="s">Azure Monitor / App Insights ingestion</text>
+  <text x="1248" y="914" class="s">AKS required (FQDN tag), mcr.microsoft.com</text>
+  <text x="1248" y="930" class="s">build only: Azure DevOps, Maven, npm, NVD, Docker Hub</text>
+
+  <!-- HUB -->
+  <rect x="40" y="985" width="1530" height="190" rx="12" fill="#fff7ef" stroke="#d9690b" stroke-width="1.8"/>
+  <text x="340" y="1010" class="vh" fill="#d9690b">vnet-sms-hub  10.10.0.0/22  (shared by dev, test and prod)</text>
+
+  <rect x="60" y="1025" width="260" height="130" rx="6" class="box"/>
+  <text x="74" y="1048" class="t" font-weight="600">VPN Gateway  VpnGw1AZ</text>
+  <text x="74" y="1066" class="s">GatewaySubnet 10.10.0.128/27</text>
+  <text x="74" y="1084" class="s">P2S, Entra authentication</text>
+  <text x="74" y="1102" class="s">routes to spokes via firewall</text>
+
+  <rect x="340" y="1025" width="230" height="130" rx="6" class="box"/>
+  <text x="354" y="1048" class="t" font-weight="600">DNS Private Resolver</text>
+  <text x="354" y="1066" class="s">snet-dns-inbound 10.10.0.160/28</text>
+  <text x="354" y="1084" class="s">resolves private zones</text>
+  <text x="354" y="1102" class="s">for VPN clients</text>
+
+  <rect x="590" y="1025" width="210" height="130" rx="6" class="box"/>
+  <text x="604" y="1048" class="t" font-weight="600">Managed DevOps Pool</text>
+  <text x="604" y="1066" class="s">snet-build 10.10.2.0/24</text>
+  <text x="604" y="1084" class="s">pipelines: Helm → private</text>
+  <text x="604" y="1102" class="s">AKS, push to ACR, deploy</text>
+  <text x="604" y="1120" class="s">Web App, import into APIM</text>
+
+  <rect x="820" y="1025" width="350" height="130" rx="6" fill="#fff" stroke="#d9690b" stroke-width="1.8"/>
+  <text x="834" y="1048" class="t" font-weight="600">Azure Firewall Standard  (policy afwp-sms)</text>
+  <text x="834" y="1066" class="s">AzureFirewallSubnet 10.10.0.0/26 · private IP 10.10.0.4</text>
+  <text x="834" y="1084" class="s">DNS proxy on (VNet DNS = firewall) · threat intel</text>
+  <text x="834" y="1102" class="s">FQDN allow-list per source subnet, deny + log rest</text>
+  <text x="834" y="1120" class="s">one public IP for outbound SNAT</text>
+  <text x="834" y="1138" class="s">logs → Log Analytics</text>
+
+  <rect x="1190" y="1025" width="360" height="130" rx="6" class="box"/>
+  <text x="1204" y="1048" class="t" font-weight="600">Private DNS zones (linked to hub + spokes)</text>
+  <text x="1204" y="1066" class="s">privatelink.postgres.database.azure.com</text>
+  <text x="1204" y="1082" class="s">privatelink.vaultcore.azure.net · privatelink.azurecr.io</text>
+  <text x="1204" y="1098" class="s">privatelink.azurewebsites.net · privatelink.azure-api.net</text>
+  <text x="1204" y="1114" class="s">privatelink.&lt;region&gt;.azmk8s.io</text>
+  <text x="1204" y="1130" class="s">sms.internal (api.prod / api.test / api.dev ingress)</text>
+
+  <!-- egress -->
+  <path class="orange" d="M1000,776 L1000,1021"/>
+  <text x="1008" y="815" class="lbl" fill="#d9690b">all egress: UDR 0.0.0.0/0 → firewall</text>
+  <path class="orange" d="M1140,1025 L1140,965 L1400,965 L1400,949"/>
+  <text x="1250" y="980" class="lbl" fill="#d9690b">SNAT (firewall public IP)</text>
+  <path class="orange" d="M800,1090 L816,1090"/>
+
+  <!-- VPN -->
+  <path class="purple" d="M190,945 L190,1021"/>
+  <text x="198" y="975" class="lbl" fill="#7a3db8">P2S VPN</text>
+
+  <!-- peering -->
+  <path class="peer" d="M605,985 L605,945"/>
+  <text x="612" y="972" class="lbl" fill="#52606d">VNet peering</text>
+  <path class="peer" d="M1210,985 L1210,790 L1190,790"/>
+  <text x="1216" y="812" class="lbl" fill="#52606d" transform="rotate(90 1216 812)">peering</text>
+
+  <!-- legend -->
+  <g transform="translate(40,1200)">
+    <text x="0" y="16" class="t" font-weight="600">Legend</text>
+    <path class="blue" d="M70,12 L120,12"/><text x="128" y="16" class="s">user request (HTTPS)</text>
+    <path class="green" d="M270,12 L320,12"/><text x="328" y="16" class="s">private endpoint / data</text>
+    <path class="orange" d="M480,12 L530,12"/><text x="538" y="16" class="s">outbound via Azure Firewall</text>
+    <path class="purple" d="M720,12 L770,12"/><text x="778" y="16" class="s">sign-in / operator access</text>
+    <path class="peer" d="M940,12 L990,12"/><text x="998" y="16" class="s">VNet peering</text>
+    <text x="1110" y="16" class="s">Design: .claude/docs/system-architecture-and-design.md §10.2</text>
+    <text x="0" y="42" class="s">Request path: browser → Front Door (TLS, WAF) → Private Link → APIM (validate-jwt) → internal ingress (TLS) → service pod (validates token again) → PostgreSQL / Key Vault over private endpoints.</text>
+  </g>
+</svg>

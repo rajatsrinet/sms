@@ -1,0 +1,15 @@
+# Local database for student-service. Credentials are local-only defaults.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sms_student
+      POSTGRES_USER: sms
+      POSTGRES_PASSWORD: sms
+    ports:
+      - "5434:5432"
+    volumes:
+      - student-db:/var/lib/postgresql/data
+
+volumes:
+  student-db:

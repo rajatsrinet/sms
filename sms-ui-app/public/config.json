@@ -1,0 +1,10 @@
+{
+  "clientId": "REPLACE_WITH_SMS_APP_CLIENT_ID",
+  "authority": "https://REPLACE_TENANT.ciamlogin.com/REPLACE_TENANT.onmicrosoft.com",
+  "apiScope": "api://sms-app/access",
+  "apiBaseUrl": "",
+  "claims": {
+    "subscription": "sms_subscription",
+    "school": "sms_school"
+  }
+}

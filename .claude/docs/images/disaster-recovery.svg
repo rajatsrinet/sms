@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="aBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b63c5"/></marker>
+    <marker id="aGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a3a"/></marker>
+    <marker id="aGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#52606d"/></marker>
+    <style>
+      .t{font-size:13px;fill:#1f2933}
+      .s{font-size:11px;fill:#52606d}
+      .h{font-size:15px;font-weight:600;fill:#102a43}
+      .vh{font-size:15px;font-weight:700}
+      .box{fill:#fff;stroke:#9fb3c8;stroke-width:1.2}
+      .zone{fill:#f5f9ff;stroke:#7fa6d6;stroke-width:1.2;stroke-dasharray:5 3}
+      .blue{stroke:#0b63c5;stroke-width:2.4;fill:none;marker-end:url(#aBlue)}
+      .blued{stroke:#0b63c5;stroke-width:2.4;fill:none;stroke-dasharray:8 5;marker-end:url(#aBlue)}
+      .green{stroke:#1a8a3a;stroke-width:2.4;fill:none;marker-end:url(#aGreen)}
+      .gray{stroke:#52606d;stroke-width:1.8;fill:none;marker-end:url(#aGray)}
+      .lbl{font-size:11px;font-weight:600}
+    </style>
+  </defs>
+  <rect width="1600" height="1050" fill="#fbfcfe"/>
+  <text x="40" y="38" font-size="22" font-weight="700" fill="#102a43">SMS — high availability and disaster recovery (prod shown; test is identical at smaller size)</text>
+
+  <!-- top row -->
+  <rect x="40" y="62" width="220" height="86" rx="10" class="box"/>
+  <text x="58" y="90" class="h">Users</text>
+  <text x="58" y="112" class="t">app.&lt;sms-domain&gt;</text>
+  <text x="58" y="130" class="s">same URL before and after failover</text>
+  <path class="blue" d="M260,105 L296,105"/>
+
+  <rect x="300" y="62" width="820" height="86" rx="10" fill="#e8f1fc" stroke="#0b63c5" stroke-width="1.6"/>
+  <text x="318" y="88" class="h">Azure Front Door Premium + WAF (global, survives a region loss)</text>
+  <text x="318" y="110" class="t">Origin groups /sms/* (APIM) and /* (Web App):  priority 1 = primary region (enabled)</text>
+  <text x="318" y="128" class="t">priority 2 = DR region (pre-created, disabled → enabled in step 5 of the runbook)</text>
+  <text x="318" y="143" class="s">health probes on the primary origins · alerts on probe failure</text>
+
+  <rect x="1160" y="62" width="400" height="86" rx="10" class="box"/>
+  <text x="1178" y="88" class="h">Global services (outside both regions)</text>
+  <text x="1178" y="110" class="s">Entra External ID: Microsoft-run, users keep signing in</text>
+  <text x="1178" y="126" class="s">Azure DevOps: Git (Bicep, Helm, pipelines) = rebuild source</text>
+  <text x="1178" y="142" class="s">Private DNS zones: global, linked to both regions' VNets</text>
+
+  <path class="blue" d="M500,148 L500,196"/>
+  <text x="510" y="178" class="lbl" fill="#0b63c5">priority 1 (live)</text>
+  <path class="blued" d="M1000,148 L1000,170 L1180,170 L1180,196"/>
+  <text x="1190" y="188" class="lbl" fill="#0b63c5">priority 2 (after failover)</text>
+
+  <!-- PRIMARY -->
+  <rect x="40" y="200" width="680" height="570" rx="12" fill="#f0f5fb" stroke="#0b63c5" stroke-width="1.8"/>
+  <text x="58" y="226" class="vh" fill="#0b63c5">Primary region &lt;primary-region&gt; — active</text>
+  <text x="702" y="226" class="s" text-anchor="end">layer 1: zone redundancy</text>
+
+  <rect x="60" y="240" width="205" height="320" rx="8" class="zone"/><text x="72" y="258" class="lbl" fill="#326ce5">Zone 1</text>
+  <rect x="277" y="240" width="205" height="320" rx="8" class="zone"/><text x="289" y="258" class="lbl" fill="#326ce5">Zone 2</text>
+  <rect x="494" y="240" width="205" height="320" rx="8" class="zone"/><text x="506" y="258" class="lbl" fill="#326ce5">Zone 3</text>
+
+  <rect x="70" y="268" width="620" height="88" rx="8" fill="#fff" stroke="#326ce5" stroke-width="1.4"/>
+  <text x="84" y="288" class="t" font-weight="600">AKS private cluster — node pools across zones 1·2·3</text>
+  <rect x="84" y="298" width="170" height="46" rx="6" fill="#eaf0fd" stroke="#326ce5"/><text x="96" y="317" class="s">student + staff pods</text><text x="96" y="333" class="s">nodes</text>
+  <rect x="295" y="298" width="170" height="46" rx="6" fill="#eaf0fd" stroke="#326ce5"/><text x="307" y="317" class="s">student + staff pods</text><text x="307" y="333" class="s">nodes</text>
+  <rect x="510" y="298" width="170" height="46" rx="6" fill="#eaf0fd" stroke="#326ce5"/><text x="522" y="317" class="s">≥ 2 replicas / service</text><text x="522" y="333" class="s">zone spread · PDB</text>
+
+  <rect x="70" y="370" width="185" height="70" rx="6" class="box" stroke="#1a8a3a"/>
+  <text x="82" y="392" class="t" font-weight="600">PostgreSQL primary</text>
+  <text x="82" y="410" class="s">sms_student, sms_staff</text>
+  <text x="82" y="426" class="s">writer virtual endpoint</text>
+  <rect x="287" y="370" width="185" height="70" rx="6" class="box" stroke="#1a8a3a"/>
+  <text x="299" y="392" class="t" font-weight="600">PostgreSQL HA standby</text>
+  <text x="299" y="410" class="s">synchronous · RPO 0</text>
+  <text x="299" y="426" class="s">auto failover ~1–2 min</text>
+  <path class="green" d="M255,405 L283,405"/>
+  <text x="510" y="400" class="s">PostgreSQL: zone-redundant HA</text>
+  <text x="510" y="416" class="s">(General Purpose tier)</text>
+
+  <rect x="70" y="456" width="620" height="92" rx="8" class="box"/>
+  <text x="84" y="478" class="t" font-weight="600">Zone-redundant across all three zones</text>
+  <text x="84" y="498" class="s">APIM Standard v2 (≥ 2 units) · Web App Premium v3 (≥ 3 instances, zone redundant)</text>
+  <text x="84" y="516" class="s">Azure Firewall · VPN Gateway VpnGw1AZ · internal load balancer · Standard public IPs</text>
+  <text x="84" y="534" class="s">ACR Premium (zone redundancy on) · Key Vault (platform) · hub 10.10.0.0/22 + spoke 10.20.0.0/16</text>
+
+  <text x="58" y="588" class="h">Layer 3: backups and deletion protection</text>
+  <rect x="60" y="600" width="205" height="80" rx="6" class="box"/>
+  <text x="72" y="622" class="t" font-weight="600">PostgreSQL PITR</text>
+  <text x="72" y="640" class="s">35 days · restore = new server</text>
+  <text x="72" y="656" class="s">bad migration / corruption</text>
+  <text x="72" y="672" class="s">(replication would copy it)</text>
+  <rect x="277" y="600" width="205" height="80" rx="6" class="box"/>
+  <text x="289" y="622" class="t" font-weight="600">Key Vault kv-sms-prod</text>
+  <text x="289" y="640" class="s">soft delete 90 days</text>
+  <text x="289" y="656" class="s">purge protection</text>
+  <rect x="494" y="600" width="205" height="80" rx="6" class="box"/>
+  <text x="506" y="622" class="t" font-weight="600">Resource locks</text>
+  <text x="506" y="640" class="s">CanNotDelete on data and</text>
+  <text x="506" y="656" class="s">network resource groups</text>
+  <rect x="60" y="692" width="639" height="62" rx="6" class="box"/>
+  <text x="72" y="714" class="t" font-weight="600">Everything else is rebuilt from Git</text>
+  <text x="72" y="732" class="s">Bicep (sms-ops) · Helm charts + pipelines (service repos) · APIM policies · Entra scripts + registry.yaml</text>
+  <text x="72" y="747" class="s">services are stateless: no local files, sessions or persistent volumes</text>
+
+  <!-- cross-region arrows -->
+  <path class="green" d="M720,300 L876,300"/><text x="732" y="292" class="lbl" fill="#1a8a3a">async replica</text><text x="732" y="316" class="s">lag alert &gt; 5 min</text>
+  <path class="green" d="M720,372 L876,372"/><text x="732" y="364" class="lbl" fill="#1a8a3a">nightly secret sync</text>
+  <path class="green" d="M720,440 L876,440"/><text x="732" y="432" class="lbl" fill="#1a8a3a">ACR geo-replication</text>
+  <path class="green" d="M720,510 L876,510"/><text x="732" y="502" class="lbl" fill="#1a8a3a">monthly backup</text><text x="732" y="526" class="s">immutable, 7 years</text>
+  <path class="gray" d="M720,600 L876,600" stroke-dasharray="3 4"/><text x="732" y="592" class="lbl" fill="#52606d">global VNet peering</text>
+
+  <!-- SECONDARY -->
+  <rect x="880" y="200" width="680" height="570" rx="12" fill="#f3faf4" stroke="#1a8a3a" stroke-width="1.8"/>
+  <text x="898" y="226" class="vh" fill="#1a8a3a">Secondary region &lt;secondary-region&gt; — pilot light</text>
+  <text x="1542" y="226" class="s" text-anchor="end">layer 2: regional DR · same geography</text>
+
+  <text x="898" y="254" class="lbl" fill="#1a8a3a">ALWAYS ON (data and network, low cost)</text>
+  <rect x="890" y="268" width="330" height="62" rx="6" class="box" stroke="#1a8a3a"/>
+  <text x="902" y="290" class="t" font-weight="600">PostgreSQL cross-region read replica</text>
+  <text x="902" y="308" class="s">private endpoint · promoted at failover</text>
+  <text x="902" y="322" class="s">geo-redundant backup as second line</text>
+  <rect x="890" y="340" width="330" height="62" rx="6" class="box" stroke="#1a8a3a"/>
+  <text x="902" y="362" class="t" font-weight="600">Key Vault kv-sms-prod-dr</text>
+  <text x="902" y="380" class="s">same secret names · private endpoint</text>
+  <rect x="890" y="410" width="330" height="62" rx="6" class="box" stroke="#1a8a3a"/>
+  <text x="902" y="432" class="t" font-weight="600">ACR geo-replica</text>
+  <text x="902" y="450" class="s">images already present for the DR cluster</text>
+  <rect x="890" y="480" width="330" height="62" rx="6" class="box" stroke="#1a8a3a"/>
+  <text x="902" y="502" class="t" font-weight="600">Azure Backup vault</text>
+  <text x="902" y="520" class="s">PostgreSQL long-term · immutable · soft delete</text>
+
+  <rect x="1236" y="268" width="310" height="96" rx="6" class="box" stroke="#1a8a3a"/>
+  <text x="1248" y="290" class="t" font-weight="600">DR networks (no compute)</text>
+  <text x="1248" y="308" class="s">hub-dr 10.11.0.0/22 · spoke 10.21.0.0/16</text>
+  <text x="1248" y="324" class="s">same subnets, NSGs, route tables as §10.2</text>
+  <text x="1248" y="340" class="s">private endpoints for replica, vault, ACR</text>
+  <text x="1248" y="356" class="s">no firewall / VPN running yet</text>
+  <rect x="1236" y="378" width="310" height="76" rx="6" class="box" stroke="#1a8a3a"/>
+  <text x="1248" y="400" class="t" font-weight="600">Log Analytics + alerts</text>
+  <text x="1248" y="418" class="s">replica lag, backup failures,</text>
+  <text x="1248" y="434" class="s">sync job, Front Door probes</text>
+  <rect x="1236" y="466" width="310" height="76" rx="6" class="box" stroke="#1a8a3a"/>
+  <text x="1248" y="488" class="t" font-weight="600">Pipelines ready</text>
+  <text x="1248" y="506" class="s">Bicep -p region=dr · test-dr / prod-dr stages per repo</text>
+  <text x="1248" y="522" class="s">skipped unless failover variable is set</text>
+
+  <rect x="890" y="560" width="656" height="196" rx="8" fill="#f7f8fa" stroke="#7b8794" stroke-width="1.4" stroke-dasharray="7 4"/>
+  <text x="904" y="582" class="lbl" fill="#52606d">CREATED AT FAILOVER by Bicep + pipelines (≈ 30–60 min, in parallel; costs nothing until then)</text>
+  <rect x="904" y="594" width="310" height="70" rx="6" fill="#fff" stroke="#9aa5b1" stroke-dasharray="5 3"/>
+  <text x="916" y="616" class="t" font-weight="600">Azure Firewall + VPN Gateway</text>
+  <text x="916" y="634" class="s">same policy afwp-sms (region parameter)</text>
+  <rect x="1226" y="594" width="310" height="70" rx="6" fill="#fff" stroke="#9aa5b1" stroke-dasharray="5 3"/>
+  <text x="1238" y="616" class="t" font-weight="600">AKS private cluster</text>
+  <text x="1238" y="634" class="s">Helm releases, images from ACR replica,</text>
+  <text x="1238" y="650" class="s">AZURE_KEYVAULT_ENDPOINT = kv-sms-prod-dr</text>
+  <rect x="904" y="674" width="310" height="70" rx="6" fill="#fff" stroke="#9aa5b1" stroke-dasharray="5 3"/>
+  <text x="916" y="696" class="t" font-weight="600">APIM Standard v2</text>
+  <text x="916" y="714" class="s">policies from sms-ops, APIs from OpenAPI</text>
+  <rect x="1226" y="674" width="310" height="70" rx="6" fill="#fff" stroke="#9aa5b1" stroke-dasharray="5 3"/>
+  <text x="1238" y="696" class="t" font-weight="600">Web App (React UI)</text>
+  <text x="1238" y="714" class="s">last release artifact, same config.json</text>
+
+  <!-- runbook -->
+  <text x="40" y="806" class="h">Failover runbook (declared by the on-call operator, never automatic) — sms-ops/dr/failover.md</text>
+  <g>
+    <rect x="40" y="820" width="238" height="100" rx="8" class="box" stroke="#c62828"/>
+    <text x="54" y="844" class="t" font-weight="700" fill="#c62828">1 Declare</text>
+    <text x="54" y="864" class="s">incident; freeze prod deploys;</text>
+    <text x="54" y="880" class="s">record replica lag (= data loss)</text>
+    <rect x="296" y="820" width="238" height="100" rx="8" class="box" stroke="#1a8a3a"/>
+    <text x="310" y="844" class="t" font-weight="700" fill="#1a8a3a">2 Promote database</text>
+    <text x="310" y="864" class="s">promote the read replica; writer</text>
+    <text x="310" y="880" class="s">endpoint follows; enable zone HA</text>
+    <rect x="552" y="820" width="238" height="100" rx="8" class="box"/>
+    <text x="566" y="844" class="t" font-weight="700">3 Build compute</text>
+    <text x="566" y="864" class="s">Bicep DR region failover=true:</text>
+    <text x="566" y="880" class="s">firewall, VPN, AKS, APIM, Web App</text>
+    <rect x="808" y="820" width="238" height="100" rx="8" class="box"/>
+    <text x="822" y="844" class="t" font-weight="700">4 Deploy</text>
+    <text x="822" y="864" class="s">prod-dr stages: Helm, APIM import</text>
+    <text x="822" y="880" class="s">+ policies, UI; Flyway finds nothing</text>
+    <rect x="1064" y="820" width="238" height="100" rx="8" class="box" stroke="#0b63c5"/>
+    <text x="1078" y="844" class="t" font-weight="700" fill="#0b63c5">5 Switch traffic</text>
+    <text x="1078" y="864" class="s">approve Private Link; enable DR</text>
+    <text x="1078" y="880" class="s">origins, disable primary origins</text>
+    <rect x="1320" y="820" width="240" height="100" rx="8" class="box"/>
+    <text x="1334" y="844" class="t" font-weight="700">6 Verify</text>
+    <text x="1334" y="864" class="s">smoke test every role; announce</text>
+    <text x="1334" y="880" class="s">recovery (same URL)</text>
+    <path class="gray" d="M278,870 L292,870"/><path class="gray" d="M534,870 L548,870"/><path class="gray" d="M790,870 L804,870"/><path class="gray" d="M1046,870 L1060,870"/><path class="gray" d="M1302,870 L1316,870"/>
+  </g>
+  <text x="54" y="906" class="s">target total: RTO ≤ 4 h</text>
+  <text x="310" y="906" class="s">RPO = replica lag (&lt; 15 min)</text>
+
+  <rect x="40" y="938" width="1520" height="96" rx="8" fill="#fff7ef" stroke="#d9690b"/>
+  <text x="56" y="962" class="t" font-weight="700" fill="#d9690b">Targets (proposed)</text>
+  <text x="200" y="962" class="t">prod — zone failure: seconds, RPO 0 · region failure: RTO 4 h / RPO 15 min · corruption: PITR 35 days · monthly backups kept 7 years</text>
+  <text x="200" y="982" class="t">test — same setup, RTO 8 h / RPO 15 min, PITR 14 days, failover drill every quarter</text>
+  <text x="200" y="1002" class="t">dev — no regional DR (rebuild from Bicep), PITR 7 days · failback: primary rebuilt as replica of DR, then the same runbook in reverse</text>
+  <text x="200" y="1022" class="s">Drills: PITR restore test monthly (pipeline) · full failover + failback: test every quarter, prod twice a year (after test passed) · results in sms-ops/dr/drill-log.md · details: design doc §10.3</text>
+</svg>

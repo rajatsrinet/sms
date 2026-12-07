@@ -1,0 +1,20 @@
+# Active in AKS (SPRING_PROFILES_ACTIVE=azure). Database and Entra settings come from Azure Key Vault,
+# read with the pod's managed identity (Workload Identity). Only AZURE_KEYVAULT_ENDPOINT is plain config.
+spring:
+  cloud:
+    azure:
+      keyvault:
+        secret:
+          property-sources:
+            - name: sms-kv
+              endpoint: ${AZURE_KEYVAULT_ENDPOINT}
+  datasource:
+    url: ${staff-db-url}
+    username: ${staff-db-username}
+    password: ${staff-db-password}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${entra-issuer}
+          audiences: ${entra-audience}

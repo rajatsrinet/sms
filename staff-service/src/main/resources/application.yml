@@ -1,0 +1,42 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: staff-service
+  datasource:
+    # Local defaults (docker compose up). In AKS the "azure" profile takes these from Key Vault.
+    url: ${DB_URL:jdbc:postgresql://localhost:5435/sms_staff}
+    username: ${DB_USER:sms}
+    password: ${DB_PASSWORD:sms}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Entra External ID issuer and the audience of the sms-app API. The default issuer is a
+          # placeholder; set SMS_ENTRA_ISSUER to the dev tenant to validate real tokens.
+          issuer-uri: ${SMS_ENTRA_ISSUER:https://sms-dev.ciamlogin.com/sms-dev.onmicrosoft.com/v2.0}
+          audiences: ${SMS_ENTRA_AUDIENCE:api://sms-app}
+
+# Claim names (Entra may emit custom attributes as extension_<appId>_sms_subscription)
+sms:
+  security:
+    claims:
+      subscription: ${SMS_CLAIM_SUBSCRIPTION:sms_subscription}
+      school: ${SMS_CLAIM_SCHOOL:sms_school}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
